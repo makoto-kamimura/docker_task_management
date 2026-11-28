@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AiBreakdownController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ComparisonController;
 use App\Http\Controllers\Api\CompassController;
@@ -39,6 +40,10 @@ Route::prefix('v1')->group(function () {
 
     Route::middleware(['auth:sanctum', 'login.method'])->group(function () {
         Route::apiResource('tasks', TaskController::class)->except(['show']);
+        // AI によるタスク分解（README 6.7節）。案を作るのは 1 分に 5 回まで（1 日の回数は BreakdownQuota）
+        Route::get('/ai/breakdown', [AiBreakdownController::class, 'status']);
+        Route::post('/tasks/{task}/ai-breakdown', [AiBreakdownController::class, 'suggest'])->middleware('throttle:5,1');
+        Route::post('/tasks/{task}/subtasks', [AiBreakdownController::class, 'storeSubtasks']);
 
         // apiResource より先に置く。/schedule-blocks/{id} と食い合わないようにするため。
         Route::get('/schedule-blocks/free-slots', [ScheduleBlockController::class, 'freeSlots']);

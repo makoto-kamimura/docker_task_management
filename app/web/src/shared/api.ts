@@ -1,5 +1,7 @@
 import { apiData, apiRequest } from './api-client'
 import type {
+  AiBreakdownStatus,
+  AiBreakdownSuggestion,
   ComparisonPair,
   Dashboard,
   DevicePlatform,
@@ -11,6 +13,7 @@ import type {
   ResumeProfile,
   ScheduleBlock,
   ScheduleBlockInput,
+  SubtaskItemInput,
   Task,
   TaskInput,
   TaskLogInput,
@@ -58,6 +61,25 @@ export function updateTask(id: number, input: TaskUpdate) {
 
 export function deleteTask(id: number) {
   return apiRequest<void>(`/tasks/${id}`, { method: 'DELETE' })
+}
+
+// ---- AI によるタスク分解（README 6.7節） ---------------------------------------
+
+export function fetchAiBreakdownStatus() {
+  return apiData<AiBreakdownStatus>('/ai/breakdown')
+}
+
+/** 案を作る（保存しない）。選んだものは createSubtasks で足す */
+export function suggestAiBreakdown(taskId: number, hint?: string) {
+  return apiRequest<{ data: AiBreakdownSuggestion; meta: { limit: number; remaining: number } }>(
+    `/tasks/${taskId}/ai-breakdown`,
+    { method: 'POST', body: hint ? { hint } : {} },
+  )
+}
+
+/** 子タスク（と孫）をまとめて足す */
+export function createSubtasks(taskId: number, items: SubtaskItemInput[]) {
+  return apiData<Task[]>(`/tasks/${taskId}/subtasks`, { method: 'POST', body: { items } })
 }
 
 // ---- 二択比較 -----------------------------------------------------------------

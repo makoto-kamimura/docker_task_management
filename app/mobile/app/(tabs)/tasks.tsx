@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ionicons } from '@expo/vector-icons'
 import { createTask, deleteTask } from '@shared/api'
 import { errorMessage } from '@shared/api-client'
-import { COMMON, TASKS } from '@shared/copy'
+import { AI_BREAKDOWN, COMMON, TASKS } from '@shared/copy'
 import { invalidate, invalidates, queries } from '@shared/queries'
 import {
   buildTaskTree,
@@ -15,13 +15,29 @@ import {
   type TaskTreeNode,
 } from '@shared/tasks'
 import { SubtaskForm } from '../../src/components/SubtaskForm'
+import { AiBreakdownPanel } from '../../src/components/AiBreakdownPanel'
+import { useAiBreakdownEnabled } from '../../src/lib/useAiBreakdownEnabled'
 import { ActionButton, ErrorText, Hint, Label, PrimaryButton, Screen, TextField } from '../../src/components/ui'
 import { colors } from '../../src/theme'
 
 /** 1 階層ぶんの字下げ。Web のツリー（.tree-children の padding-left）に合わせる。 */
 const INDENT = 16
 
-function TreeRow({ node, isAdding, onToggleAdd }: { node: TaskTreeNode; isAdding: boolean; onToggleAdd: () => void }) {
+function TreeRow({
+  node,
+  isAdding,
+  onToggleAdd,
+  isAiOpen,
+  onToggleAi,
+  aiEnabled,
+}: {
+  node: TaskTreeNode
+  isAdding: boolean
+  onToggleAdd: () => void
+  isAiOpen: boolean
+  onToggleAi: () => void
+  aiEnabled: boolean
+}) {
   const queryClient = useQueryClient()
 
   const deleteMutation = useMutation({
@@ -49,6 +65,14 @@ function TreeRow({ node, isAdding, onToggleAdd }: { node: TaskTreeNode; isAdding
           {canAddChild(node) && (
             <ActionButton title={TASKS.addChild} onPress={onToggleAdd} testID={`task-add-child-${node.task.id}`} />
           )}
+          {canAddChild(node) && aiEnabled && (
+            <ActionButton
+              title={AI_BREAKDOWN.open}
+              onPress={onToggleAi}
+              active={isAiOpen}
+              testID={`task-ai-breakdown-${node.task.id}`}
+            />
+          )}
           <ActionButton
             title={COMMON.delete}
             onPress={handleDelete}
@@ -58,6 +82,7 @@ function TreeRow({ node, isAdding, onToggleAdd }: { node: TaskTreeNode; isAdding
         </View>
       </View>
       {isAdding && <SubtaskForm parentId={node.task.id} onClose={onToggleAdd} testIDPrefix="subtask" />}
+      {isAiOpen && <AiBreakdownPanel taskId={node.task.id} onClose={onToggleAi} testIDPrefix="task-ai" />}
     </View>
   )
 }
@@ -68,6 +93,9 @@ export default function TasksScreen() {
   const [title, setTitle] = useState('')
   // 子タスクの入力欄は同時に 1 つだけ開く。
   const [addingParentId, setAddingParentId] = useState<number | null>(null)
+  // AI の分解のパネルも同時に 1 つだけ開く
+  const [aiParentId, setAiParentId] = useState<number | null>(null)
+  const aiEnabled = useAiBreakdownEnabled()
 
   const rows = useMemo(() => flattenTaskTree(buildTaskTree(tasks ?? [])), [tasks])
 
@@ -112,6 +140,9 @@ export default function TasksScreen() {
             node={node}
             isAdding={addingParentId === node.task.id}
             onToggleAdd={() => setAddingParentId((current) => (current === node.task.id ? null : node.task.id))}
+            isAiOpen={aiParentId === node.task.id}
+            onToggleAi={() => setAiParentId((current) => (current === node.task.id ? null : node.task.id))}
+            aiEnabled={aiEnabled}
           />
         ))}
       </View>
@@ -137,5 +168,5 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
   title: { fontSize: 16, color: colors.text, flexShrink: 1 },
   leafTitle: { fontWeight: '600' },
-  actions: { flexDirection: 'row', gap: 6 },
+  actions: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' },
 })

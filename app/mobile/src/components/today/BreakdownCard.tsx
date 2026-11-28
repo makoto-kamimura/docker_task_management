@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateTask } from '@shared/api'
-import { COMMON, TODO } from '@shared/copy'
+import { AI_BREAKDOWN, COMMON, TODO } from '@shared/copy'
 import { invalidate, invalidates } from '@shared/queries'
 import type { BreakdownItem } from '@shared/tasks'
 import { SubtaskForm } from '../SubtaskForm'
+import { AiBreakdownPanel } from '../AiBreakdownPanel'
+import { useAiBreakdownEnabled } from '../../lib/useAiBreakdownEnabled'
 import { ActionButton, Card } from '../ui'
 import { colors } from '../../theme'
 
@@ -26,6 +28,8 @@ export function BreakdownCard({
 }) {
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(defaultOpen)
+  const [aiOpen, setAiOpen] = useState(false)
+  const aiEnabled = useAiBreakdownEnabled()
 
   const doneMutation = useMutation({
     mutationFn: (id: number) => updateTask(id, { needs_breakdown: false }),
@@ -47,6 +51,14 @@ export function BreakdownCard({
             onPress={() => setAdding((v) => !v)}
             testID={`breakdown-split-${item.task.id}`}
           />
+          {aiEnabled && (
+            <ActionButton
+              title={AI_BREAKDOWN.open}
+              onPress={() => setAiOpen((v) => !v)}
+              active={aiOpen}
+              testID={`breakdown-ai-${item.task.id}`}
+            />
+          )}
           {item.children.length > 0 && (
             <ActionButton
               title={TODO.done}
@@ -64,6 +76,10 @@ export function BreakdownCard({
         </Text>
       ))}
 
+      {aiOpen && (
+        <AiBreakdownPanel taskId={item.task.id} onClose={() => setAiOpen(false)} testIDPrefix="breakdown-ai" />
+      )}
+
       {adding && (
         <SubtaskForm
           parentId={item.task.id}
@@ -79,7 +95,7 @@ export function BreakdownCard({
 
 const styles = StyleSheet.create({
   card: { padding: 14, marginBottom: 8 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
   title: { fontSize: 16, fontWeight: '600', color: colors.text, flexShrink: 1 },
   actions: { flexDirection: 'row', gap: 6 },
   childTitle: { fontSize: 14, color: colors.textMuted, marginTop: 6, marginLeft: 8 },
