@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native'
+import { Pressable, StyleSheet, Text, type ColorValue } from 'react-native'
 import { Redirect, Tabs, useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { logout } from '@shared/api'
@@ -16,6 +16,9 @@ const TAB_ICONS: Record<ScreenKey, keyof typeof Ionicons.glyphMap> = {
   compare: 'git-compare-outline',
   todo: 'git-branch-outline',
 }
+
+/** タブバーから渡る色は ColorValue だが、アイコンは文字列の色しか受けない（タブの色は theme の文字列） */
+const iconColor = (color: ColorValue) => (typeof color === 'string' ? color : undefined)
 
 /** Web のメニューの「アカウント」にあたる。SSO の連携と「SSO だけでログインする」 */
 function AccountButton() {
@@ -74,7 +77,7 @@ export default function TabsLayout() {
           options={{
             title: SCREENS[key].nav,
             headerTitle: SCREENS[key].title,
-            tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[key]} color={color} size={size} />,
+            tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[key]} color={iconColor(color)} size={size} />,
           }}
         />
       ))}

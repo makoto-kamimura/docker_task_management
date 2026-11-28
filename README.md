@@ -618,7 +618,7 @@ Reactを15分やりませんか？
 | レイヤ | 技術 | 備考 |
 |---|---|---|
 | Web | React 19 + Vite + TypeScript | SPA。ログイン後の利用が前提で SEO が要らないため、SSR（Next.js）は採用しない |
-| モバイル | React Native（Expo SDK 54）+ TypeScript | iOS / Android 共通 |
+| モバイル | React Native（Expo SDK 58）+ TypeScript | iOS / Android 共通 |
 | watchOS | SwiftUI + WidgetKit | ネイティブで実装する（[16.3節](#163-watchos-の構成)） |
 | API | Laravel 12（PHP 8.3）・FrankenPHP（`php-server`） | REST。将来 GraphQL を追加できる。配信は FrankenPHP のワーカーではない通常のモード（`php artisan serve` は開発用の 1 プロセスのサーバーで、遅いリクエストにほかが待たされるため） |
 | データベース | MySQL 8.4 | Docker のボリュームで永続化する |
@@ -681,7 +681,7 @@ Expo プロジェクト (app/mobile)
 - **タイマー**：`WKExtendedRuntimeSession` で、画面を下ろしても計測を続ける。
 - **通知**：APNs のインタラクティブ通知（[開始] [あとで]）。iPhone で受けた通知は未読なら Watch へ自動で転送される標準の挙動を使い、Watch アプリも同じカテゴリ（`TODAY_COMPASS` / `START` / `LATER`）を登録して、[開始] でタイマーを直接開く。
 - **コンプリケーション**：App Group（`group.com.lifecompass.mobile`）経由で今日の一歩のタイトルを読む。
-- **Expo SDK 54 との組み合わせ**：`@bacons/apple-targets` 4.x は `@expo/prebuild-config` を直下から読むため、SDK 54 では `@expo/prebuild-config@~54.0.9` を devDependencies に置いて解決させている。
+- **Expo SDK との組み合わせ**：`@bacons/apple-targets` 4.x は `@expo/prebuild-config` を直下（`node_modules/@expo/prebuild-config`）から読む。SDK 58 では直下に置かれるので、直接の依存には入れない（SDK 54 では `expo/` の下にしかなく、devDependencies に置いていた）。SDK を上げたら、`expo prebuild --platform ios` で Watch のターゲットが生成されることを確かめる。
 - **ビルド**：Watch を含む iOS のビルドはローカルの Xcode。Android と Watch なしの iOS は EAS でもよい。
 
 ### 16.4 リポジトリ構成
