@@ -28,6 +28,16 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // AI によるタスク分解（README 6.7節）。キーがなければ機能ごと隠す
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('AI_MODEL', 'claude-opus-5-5'),
+        // 1 人あたり 1 日（日本時間）に案を作れる回数
+        'breakdown_daily_limit' => (int) env('AI_BREAKDOWN_DAILY_LIMIT', 10),
+        // Claude API の 1 回の待ち時間（秒）
+        'timeout' => (float) env('AI_TIMEOUT_SECONDS', 90),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

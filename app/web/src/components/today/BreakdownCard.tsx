@@ -5,6 +5,8 @@ import { COMMON, TODO } from '@shared/copy'
 import { invalidate, invalidates } from '@shared/queries'
 import type { BreakdownItem } from '@shared/tasks'
 import { SubtaskForm } from '../SubtaskForm'
+import { AiBreakdownButton, AiBreakdownPanel } from '../AiBreakdownPanel'
+import { useAiBreakdownEnabled } from '../../lib/useAiBreakdownEnabled'
 
 /**
  * 分解待ち 1 件のカード。「今日の一歩」の細分化（1 件だけ出す）と、
@@ -23,6 +25,8 @@ export function BreakdownCard({
 }) {
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(defaultOpen)
+  const [aiOpen, setAiOpen] = useState(false)
+  const aiEnabled = useAiBreakdownEnabled()
 
   const doneMutation = useMutation({
     mutationFn: (id: number) => updateTask(id, { needs_breakdown: false }),
@@ -42,6 +46,7 @@ export function BreakdownCard({
           <button className="tree-action" type="button" onClick={() => setAdding((v) => !v)}>
             {TODO.split}
           </button>
+          {aiEnabled && <AiBreakdownButton onClick={() => setAiOpen((v) => !v)} />}
           {item.children.length > 0 && (
             <button className="tree-action" type="button" onClick={finish} disabled={doneMutation.isPending}>
               {TODO.done}
@@ -59,6 +64,8 @@ export function BreakdownCard({
           ))}
         </ul>
       )}
+
+      {aiOpen && <AiBreakdownPanel taskId={item.task.id} onClose={() => setAiOpen(false)} />}
 
       {adding && (
         <SubtaskForm parentId={item.task.id} onClose={() => setAdding(false)} keepOpen closeLabel={COMMON.close} />

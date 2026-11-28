@@ -8,10 +8,14 @@ import { buildTaskTree, canAddChild, deleteTaskMessage, isStepLeaf, type TaskTre
 import { TaskForm } from '../components/TaskForm'
 import { SubtaskForm } from '../components/SubtaskForm'
 import { PageTitle } from '../components/PageTitle'
+import { AiBreakdownButton, AiBreakdownPanel } from '../components/AiBreakdownPanel'
+import { useAiBreakdownEnabled } from '../lib/useAiBreakdownEnabled'
 
 function TreeNode({ node }: { node: TaskTreeNode }) {
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(false)
+  const [aiOpen, setAiOpen] = useState(false)
+  const aiEnabled = useAiBreakdownEnabled()
 
   const deleteMutation = useMutation({
     mutationFn: deleteTask,
@@ -37,12 +41,14 @@ function TreeNode({ node }: { node: TaskTreeNode }) {
               {TASKS.addChild}
             </button>
           )}
+          {canAddChild(node) && aiEnabled && <AiBreakdownButton onClick={() => setAiOpen((v) => !v)} />}
           <button className="tree-action" type="button" onClick={handleDelete} disabled={deleteMutation.isPending}>
             {COMMON.delete}
           </button>
         </span>
       </div>
       {adding && <SubtaskForm parentId={node.task.id} onClose={() => setAdding(false)} />}
+      {aiOpen && <AiBreakdownPanel taskId={node.task.id} onClose={() => setAiOpen(false)} />}
       {node.children.length > 0 && (
         <ul className="tree-children">
           {node.children.map((child) => (

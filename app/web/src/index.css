@@ -1378,3 +1378,41 @@ h3 {
     justify-content: flex-end;
   }
 }
+
+/* AI によるタスク分解（components/AiBreakdownPanel.tsx） */
+.ai-breakdown {
+  margin: 8px 0 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  background: var(--accent-bg);
+}
+
+.ai-breakdown-list,
+.ai-breakdown-children {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.ai-breakdown-children {
+  margin: 4px 0 4px 28px;
+}
+
+.ai-breakdown-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.ai-breakdown-item .muted-text {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ai-breakdown-actions {
+  margin-top: 12px;
+}
