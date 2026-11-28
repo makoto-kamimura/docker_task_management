@@ -794,7 +794,7 @@ GitHub Actions で、PR と `main` への push のたびに次を行う（`.gith
 - Phase 1：メールアドレスとパスワードで Sanctum のトークンを発行する。
 - Phase 3.5：各端末で Google / Apple にログインして得た **ID トークン**を API が検証し、既存と同じ Sanctum のトークンを発行する。ログイン後の仕組みは変えない（Watch は iPhone のログインを引き継ぐので対応は要らない）。既存のメール登録のユーザーとは、プロバイダがメール確認済み（`email_verified`）と保証する場合に限り、同じメールアドレスのアカウントへ紐付ける。`users.password` はすでに NULL を許す。
 - WordPress SSO は設計の対象外とする（[D17](#22-決定事項)）。
-- **SSO でログイン**（任意。`OIDC_ISSUER`・`OIDC_CLIENT_ID`・`OIDC_CLIENT_SECRET`・`PUBLIC_BASE_URL` がそろったときだけ有効）: 共通の認証サーバー（OpenID Connect）でログインし、既存と同じ Sanctum のトークンを発行する。仕様は、認証サーバーのリポジトリ（docker_auth_server）の `docs/runbooks/app-integration.md` と同じ（ほかの自作アプリと共通）。
+- **SSO でログイン**（任意。`OIDC_ISSUER`・`OIDC_CLIENT_ID`・`OIDC_CLIENT_SECRET`・`PUBLIC_BASE_URL` がそろったときだけ有効）: 共通の認証サーバー（OpenID Connect）でログインし、既存と同じ Sanctum のトークンを発行する。仕様は、認証サーバーのリポジトリの `docs/runbooks/app-integration.md` と同じ（ほかの自作アプリと共通）。
   - パスワードでログインしたあと、「アカウント」で自分の SSO のアカウントを連携した人だけが使える。新規登録はしない。メールアドレスの一致では自動でひも付けない。デモ用（`@example.com`）には連携できない。
   - 既定では、認証サーバーにパスキー（2 段階認証）でログインした人だけを通す（ID トークンの `amr` に `mfa`。`OIDC_REQUIRE_MFA`）。
   - ID トークンは、認証サーバーの公開鍵（`jwks_uri`）で署名を確かめ、`iss`・`aud`・`exp`・`nonce` も確かめる（`firebase/php-jwt`、`App\Services\Sso\Oidc`）。

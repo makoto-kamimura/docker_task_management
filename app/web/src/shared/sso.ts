@@ -1,5 +1,5 @@
 /**
- * SSO (共通の認証サーバー) の API と文言。Web とモバイルで共通。仕様は docker_auth_server の
+ * SSO (共通の認証サーバー) の API と文言。Web とモバイルで共通。仕様は認証サーバーのリポジトリの
  * docs/runbooks/app-integration.md。ブラウザの開き方と code_verifier の持ち方だけが端末ごとに違うので、
  * その部分は各アプリ側 (web/src/lib/sso.ts・mobile/src/lib/sso.ts) に置く。
  */
