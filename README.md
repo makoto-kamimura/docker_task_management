@@ -47,7 +47,7 @@
   - [10. 時間割と隙間時間](#10-時間割と隙間時間) / [11. 通知](#11-通知) / [12. 履歴書](#12-履歴書) / [13. ダッシュボード](#13-ダッシュボード) / [14. Apple Watch](#14-apple-watch)
   - [15. 開発ロードマップ](#15-開発ロードマップ)
 - [第2部 技術説明](#第2部-技術説明)
-  - [16. 技術スタックとシステム構成](#16-技術スタックとシステム構成)（[クイックスタート](#167-クイックスタート)を含む）
+  - [16. 技術スタックとシステム構成](#16-技術スタックとシステム構成)（[クイックスタート](#167-クイックスタート)・[CI](#168-ci)を含む）
   - [17. 認証の実装](#17-認証の実装) / [18. 機能ごとの実装方針](#18-機能ごとの実装方針) / [19. データモデル](#19-データモデル) / [20. API](#20-api) / [21. 非機能要件](#21-非機能要件)
 - [付録](#付録)
   - [22. 決定事項](#22-決定事項) / [23. 未決事項](#23-未決事項)
@@ -769,6 +769,19 @@ API のテストは `docker compose -f platform/docker-compose.yml exec api php 
 **サンプルデータ**：`php artisan db:seed`（`DemoSeeder`）で、デモ用アカウント `test@example.com` / `password` と、やりたいこと（ツリー）・二択の回答・実施の記録・週間の時間割・履歴書のサンプルを入れる。サンプルは、そのアカウントのやりたいこと・時間割・履歴書がすべて空のときだけ入り、何度実行しても重複しない。公開デモでは API コンテナに `SEED_DEMO_DATA=true` を渡すと、起動のたびに `wait-for-db.sh` が `DemoSeeder` を実行し、初回の起動でサンプルが入る。パスワードは公開前提の値なので、公開デモ以外では `SEED_DEMO_DATA` を有効にしない。
 
 モバイルアプリは Docker に含めず、開発者の PC で起動する（`cd app/mobile && npm install && npx expo start`）。Watch を含む iOS のビルドはローカルの Xcode で行う（[16.3節](#163-watchos-の構成)）。
+
+### 16.8 CI
+
+GitHub Actions で、PR と `main` への push のたびに次を行う（`.github/workflows/`）。通ってからマージする。
+
+| ジョブ | 内容 |
+|---|---|
+| `api` | PHP 8.3（`platform/api.Dockerfile` と同じ）で `composer install` → `php artisan test`（SQLite のメモリ上の DB） |
+| `web` | Node 22（`platform/web.prod.Dockerfile` と同じ）で `npm ci` → `npm run lint`（oxlint）→ `npm run build`（型チェックとビルド） |
+| `mobile` | Node 22 で `npm ci` → `npx tsc --noEmit`（`@shared` の共通コードも含む） |
+| `automation-guard` | AI エージェントの PR（ブランチ `claude/`）だけ。依存（`composer.*`・`package*.json`）・`platform/`・`.github/`・`docs/automation/`・マイグレーション・認証まわりのファイルに触れていたら落とす。`pull_request_target` で `main` の定義のまま動かし、PR のコードは取り出さない |
+
+- Pint（PHP の書式）はまだ CI に入れていない（既存のファイルに直す所が残っているため。[docs/tasks/task.md](docs/tasks/task.md) の T-601）。
 
 ## 17. 認証の実装
 
