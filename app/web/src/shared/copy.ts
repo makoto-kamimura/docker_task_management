@@ -110,6 +110,26 @@ export const TODO = {
   done: '分解完了',
 } as const
 
+/** AI によるタスク分解（README 6.7節）。Web とモバイルで共通 */
+export const AI_BREAKDOWN = {
+  open: 'AIで分解',
+  title: 'AIで分解する',
+  description: 'AIが15〜30分で終わる小さな一歩の案を作ります。使いたいものを選んで追加してください。',
+  privacy: 'このタスクと、上のタスク・すでにある子タスクの名前、補足を、案を作るために Anthropic の Claude API に送ります。',
+  hintLabel: '補足（任意）',
+  hintPlaceholder: '例: 初心者向けに、平日の夜に少しずつ',
+  generate: '案を作る',
+  regenerate: '作り直す',
+  generating: 'AIが案を作っています…（数十秒かかることがあります）',
+  remaining: (n: number, limit: number) => `今日はあと ${n} 回（1日 ${limit} 回まで）`,
+  noneLeft: '今日はAIの分解を使い切りました。明日またお試しください。',
+  apply: (n: number) => `選んだ ${n} 件を追加`,
+  minutes: (m: number) => `${m}分`,
+  failed: 'AIの案を作れませんでした。',
+  applyFailed: '追加できませんでした。',
+  empty: '案がありません。',
+} as const
+
 export const COMPARE = {
   needTwo: '比較するには「やりたいこと」を2件以上登録してください。',
   skip: 'あとで決める',

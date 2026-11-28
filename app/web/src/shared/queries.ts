@@ -4,6 +4,7 @@
  * （このディレクトリは Web とモバイルで共有するため、npm パッケージを import しない）
  */
 import {
+  fetchAiBreakdownStatus,
   fetchDashboard,
   fetchFreeSlots,
   fetchNextPair,
@@ -27,6 +28,7 @@ export const queryKeys = {
   reminderSettings: ['reminder-settings'],
   titlePresets: ['title-presets'],
   resume: ['resume'],
+  aiBreakdown: ['ai-breakdown'],
 } as const
 
 export const queries = {
@@ -47,6 +49,8 @@ export const queries = {
   reminderSettings: () => ({ queryKey: queryKeys.reminderSettings, queryFn: fetchReminderSettings }),
   titlePresets: () => ({ queryKey: queryKeys.titlePresets, queryFn: fetchTitlePresets }),
   resume: () => ({ queryKey: queryKeys.resume, queryFn: fetchResume }),
+  /** AI のタスク分解を使えるか・今日の残りの回数 */
+  aiBreakdownStatus: () => ({ queryKey: queryKeys.aiBreakdown, queryFn: fetchAiBreakdownStatus }),
 }
 
 /**

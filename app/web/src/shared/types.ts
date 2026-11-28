@@ -201,3 +201,35 @@ export interface Resume {
   profile: ResumeProfile
   entries: ResumeEntry[]
 }
+
+// ---- AI によるタスク分解（README 6.7節） -------------------------------------
+
+export interface AiBreakdownStatus {
+  /** API のキーがあり、使える状態か。false なら AI の分解のボタンを出さない */
+  enabled: boolean
+  limit: number
+  /** 今日（日本時間）あと何回、案を作れるか */
+  remaining: number
+}
+
+export interface AiBreakdownLeaf {
+  title: string
+  duration_minutes: number | null
+}
+
+export interface AiBreakdownStep extends AiBreakdownLeaf {
+  /** 30分で終わらない子タスクの、さらに小さな手順（深さの上限で作れないときは空） */
+  children: AiBreakdownLeaf[]
+}
+
+export interface AiBreakdownSuggestion {
+  steps: AiBreakdownStep[]
+  /** 案の階層の数（1 = 子だけ、2 = 子と孫） */
+  levels: number
+}
+
+export interface SubtaskItemInput {
+  title: string
+  duration_minutes?: number | null
+  children?: { title: string; duration_minutes?: number | null }[]
+}
