@@ -1,6 +1,6 @@
 # 人生のコンパス タスク一覧
 
-最終更新: 2026-09-27 ／ 仕様は [README.md](../../README.md) を参照
+最終更新: 2026-12-13 ／ 仕様は [README.md](../../README.md) を参照
 
 各タスクは **AI コーディングエージェント（Claude Code 等）に 1 件ずつ依頼できる粒度**に分解している。
 
@@ -324,6 +324,33 @@
 - 依存: なし
 - 内容: `app/api` で `vendor/bin/pint` をかけ（2026-11-29 時点で 40 ファイルほど。中身は変えず書式だけ）、`.github/workflows/ci.yml` の `api` ジョブに `vendor/bin/pint --test` を足す（README 16.8節）
 - 完了条件: CI の `api` ジョブで `pint --test` が通る
+
+### T-602 `.env.example` に無い環境変数を足す ［AI］
+- 内容: API が読むのに `app/api/.env.example` に無い `OIDC_SCOPE`・`SANCTUM_STATEFUL_DOMAINS` を、既定値と説明つきで足す（2026-12-13 の点検で発見）
+- 完了条件: `app/api/.env.example` だけを見て、上の変数の意味と既定値が分かる
+
+### T-603 Web・モバイルの自動テスト ［AI］
+- 内容: API には Feature / Unit のテストがあるが、Web とモバイルにはテストが無い（CI は lint・型チェック・ビルドだけ）。比較 → ランキング → 今日の一歩の流れを、Web の E2E か画面のテストで通す
+- 完了条件: CI の `web` ジョブでテストが走り、通る
+
+### T-604 依存パッケージの更新の通知を有効にする ［人］
+- 内容: GitHub の Dependabot alerts が無効。有効にするか、CI に依存の点検を足す
+- 完了条件: 依存の更新が通知で届く
+
+### T-605 MCP サーバー ［AI］
+- 内容: 仕様書 `mcp.md`（リポジトリの直下。状態は「未着手」）のとおりに作る。実装したら README へ移し、`mcp.md` を `docs/design/` へ移すかを決める
+- 完了条件: `mcp.md` の完了条件
+
+### T-606 タスクの状態の見直し ［人］
+- 内容: 2026-12-13 の点検で、次のタスクはコードが入っているのに見出しが未完のままだった。実機での確認だけが残っているなら、見出しに「AI 側完了」を付ける
+  - T-205: `app/api/app/Services/Push/`（`ApnsSender`・`FcmSender`・`PushNotificationDispatcher`）と、そのテスト（`tests/Unit/Push/`）がある
+  - T-302: `app/mobile/src/notifications/notification-service.ts`（`expo-notifications`）がある
+  - 未着手のまま: T-313（履歴書の写真）、T-350〜T-353（ソーシャルログイン。API に Google・Apple のログインの処理が無い）、T-601（CI に `pint --test` が無い）
+- 完了条件: 各タスクの見出しが、コードの状態と合っている
+
+### T-607 README の未決事項を決める ［人］
+- 内容: README の未決事項 Q1（w4 → T-406）・Q2（例外の予定 → T-405）・Q3（履歴書の写真 → T-313）・Q5（家族共有 → T-501）・Q6（おすすめの改善 → T-401）・Q7（「今日は無理」のときの代案）を決める
+- 完了条件: 決まったものが README の決定事項に移り、タスクが詳細化されている
 
 ---
 
