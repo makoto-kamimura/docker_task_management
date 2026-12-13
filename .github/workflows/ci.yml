@@ -35,7 +35,7 @@ jobs:
           key: composer-${{ hashFiles('app/api/composer.lock') }}
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: cp .env.example .env
-      # Pint（書式）はまだ通していない（docs/tasks/task.md の T-601）
+      # Pint（書式）はまだ通していない
       - run: php artisan test
 
   web:

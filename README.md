@@ -570,7 +570,7 @@ Reactを15分やりませんか？
 | 4 | AI おすすめ・カレンダー連携・ヘルスケア・天気 | 未着手 |
 | 5 | 家族共有・年間レビュー・Web 版の拡張 | 未着手 |
 
-タスクの分解と進み具合は [docs/tasks/task.md](docs/tasks/task.md) にまとめる。
+タスクの分解と進み具合は手元の `docs/tasks/task.md`（git 管理外）にまとめる。
 
 ### Phase 0：基盤
 
@@ -719,7 +719,7 @@ docker_task_management/
 │   ├── runbooks/           運用手順書
 │   ├── incidents/          障害のふりかえり
 │   ├── automation/         自動化の手順
-│   └── tasks/              タスク一覧（task.md）
+│   └── tasks/              タスク一覧（task.md。git 管理外）
 └── platform/               実行基盤の定義
     ├── docker-compose.yml
     ├── api.Dockerfile
@@ -801,7 +801,7 @@ GitHub Actions で、PR と `main` への push のたびに次を行う（`.gith
 | `mobile` | Node 22 で `npm ci` → `npx tsc --noEmit`（`@shared` の共通コードも含む） |
 | `automation-guard` | AI エージェントの PR（ブランチ `claude/`）だけ。依存（`composer.*`・`package*.json`）・`platform/`・`.github/`・`docs/automation/`・マイグレーション・認証まわりのファイルに触れていたら落とす。`pull_request_target` で `main` の定義のまま動かし、PR のコードは取り出さない |
 
-- Pint（PHP の書式）はまだ CI に入れていない（既存のファイルに直す所が残っているため。[docs/tasks/task.md](docs/tasks/task.md) の T-601）。
+- Pint（PHP の書式）はまだ CI に入れていない（既存のファイルに直す所が残っているため）。
 
 ## 17. 認証の実装
 
