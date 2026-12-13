@@ -570,7 +570,7 @@ Reactを15分やりませんか？
 | 4 | AI おすすめ・カレンダー連携・ヘルスケア・天気 | 未着手 |
 | 5 | 家族共有・年間レビュー・Web 版の拡張 | 未着手 |
 
-タスクの分解と進み具合は [docs/tasks/task.md](docs/tasks/task.md) にまとめる。
+タスクの分解と進み具合は手元の `docs/tasks/task.md`（git 管理外）にまとめる。
 
 ### Phase 0：基盤
 
@@ -719,7 +719,7 @@ docker_task_management/
 │   ├── runbooks/           運用手順書
 │   ├── incidents/          障害のふりかえり
 │   ├── automation/         自動化の手順
-│   └── tasks/              タスク一覧（task.md）
+│   └── tasks/              タスク一覧（task.md。git 管理外）
 └── platform/               実行基盤の定義
     ├── docker-compose.yml
     ├── api.Dockerfile
@@ -801,7 +801,7 @@ GitHub Actions で、PR と `main` への push のたびに次を行う（`.gith
 | `mobile` | Node 22 で `npm ci` → `npx tsc --noEmit`（`@shared` の共通コードも含む） |
 | `automation-guard` | AI エージェントの PR（ブランチ `claude/`）だけ。依存（`composer.*`・`package*.json`）・`platform/`・`.github/`・`docs/automation/`・マイグレーション・認証まわりのファイルに触れていたら落とす。`pull_request_target` で `main` の定義のまま動かし、PR のコードは取り出さない |
 
-- Pint（PHP の書式）はまだ CI に入れていない（既存のファイルに直す所が残っているため。[docs/tasks/task.md](docs/tasks/task.md) の T-601）。
+- Pint（PHP の書式）はまだ CI に入れていない（既存のファイルに直す所が残っているため）。
 
 不具合・要望は GitHub の Issue で受け付ける（`.github/ISSUE_TEMPLATE/` のテンプレートを使う）。運用者が Issue にラベル `ai-fix` を付けるか、所有者が自分で Issue を立てると、Claude Code のルーティンが内容を分析し、仕様と違う動作や仕様にない要望なら修正の下書きの PR を作る（仕様どおりの動作などはコメントで答える）。マージは運用者が行う。手順は [docs/automation/](docs/automation/README.md) にある。脆弱性は Issue に書かず、GitHub の非公開の報告（Security → Report a vulnerability）で送ってほしい（ルーティンは脆弱性と読める Issue には何も書かない）。
 
