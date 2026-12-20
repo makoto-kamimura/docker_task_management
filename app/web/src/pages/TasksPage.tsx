@@ -10,6 +10,7 @@ import { SubtaskForm } from '../components/SubtaskForm'
 import { PageTitle } from '../components/PageTitle'
 import { AiBreakdownButton, AiBreakdownPanel } from '../components/AiBreakdownPanel'
 import { useAiBreakdownEnabled } from '../lib/useAiBreakdownEnabled'
+import { MCP_COPY } from '@shared/mcp'
 
 function TreeNode({ node }: { node: TaskTreeNode }) {
   const queryClient = useQueryClient()
@@ -34,6 +35,11 @@ function TreeNode({ node }: { node: TaskTreeNode }) {
         <span className={isStepLeaf(node) ? 'tree-leaf leaf-with-icon' : undefined}>
           {isStepLeaf(node) && <Compass size={14} aria-hidden="true" />}
           {node.task.title}
+          {node.task.created_via === 'mcp' && (
+            <span className="resume-goal-badge" title={MCP_COPY.createdByAiTitle}>
+              {MCP_COPY.createdByAi}
+            </span>
+          )}
         </span>
         <span className="tree-actions">
           {canAddChild(node) && (

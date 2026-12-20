@@ -20,6 +20,8 @@ export interface Task {
   /** 「15分でできない」を押したタスク。今日の一歩の候補から外れ、細分化の対象になる。 */
   needs_breakdown: boolean
   last_done_at: string | null
+  /** AI アシスタント（MCP）から作ったものは mcp（README の 5.1 節） */
+  created_via: 'app' | 'mcp'
   created_at: string
   updated_at: string
 }

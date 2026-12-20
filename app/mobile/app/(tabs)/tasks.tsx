@@ -19,6 +19,7 @@ import { AiBreakdownPanel } from '../../src/components/AiBreakdownPanel'
 import { useAiBreakdownEnabled } from '../../src/lib/useAiBreakdownEnabled'
 import { ActionButton, ErrorText, Hint, Label, PrimaryButton, Screen, TextField } from '../../src/components/ui'
 import { colors } from '../../src/theme'
+import { MCP_COPY } from '@shared/mcp'
 
 /** 1 階層ぶんの字下げ。Web のツリー（.tree-children の padding-left）に合わせる。 */
 const INDENT = 16
@@ -60,6 +61,11 @@ function TreeRow({
           <Text style={[styles.title, isStepLeaf(node) && styles.leafTitle]} numberOfLines={2}>
             {node.task.title}
           </Text>
+          {node.task.created_via === 'mcp' && (
+            <Text style={styles.aiBadge} accessibilityLabel={MCP_COPY.createdByAiTitle}>
+              {MCP_COPY.createdByAi}
+            </Text>
+          )}
         </View>
         <View style={styles.actions}>
           {canAddChild(node) && (
@@ -168,5 +174,14 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
   title: { fontSize: 16, color: colors.text, flexShrink: 1 },
   leafTitle: { fontWeight: '600' },
+  aiBadge: {
+    fontSize: 11,
+    color: colors.accent,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    borderRadius: 999,
+    paddingHorizontal: 6,
+    overflow: 'hidden',
+  },
   actions: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' },
 })

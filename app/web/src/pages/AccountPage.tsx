@@ -10,6 +10,7 @@ import {
   unlinkSso,
   type SsoIdentities,
 } from '@shared/sso'
+import { McpSection } from '../components/McpSection'
 import { PageTitle } from '../components/PageTitle'
 import { startSso } from '../lib/sso'
 
@@ -19,7 +20,7 @@ function formatDate(iso: string | null): string {
   return new Date(iso).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', dateStyle: 'medium', timeStyle: 'short' })
 }
 
-/** アカウント: SSO (共通のアカウント) の連携と「SSO だけでログインする」 */
+/** アカウント: SSO (共通のアカウント) の連携と「SSO だけでログインする」、AI との連携 (MCP) */
 export function AccountPage() {
   // SSO の連携から戻ってきたとき (?sso=linked / ?sso_error=...)
   const [initial] = useState(() => {
@@ -125,6 +126,7 @@ export function AccountPage() {
           )}
         </section>
       )}
+      <McpSection />
     </div>
   )
 }

@@ -23,6 +23,7 @@ class Task extends Model
         'status',
         'needs_breakdown',
         'last_done_at',
+        'created_via',
     ];
 
     protected function casts(): array

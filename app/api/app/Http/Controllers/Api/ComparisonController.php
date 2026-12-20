@@ -5,20 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreComparisonRequest;
 use App\Http\Resources\TaskResource;
-use App\Models\Comparison;
 use App\Models\Task;
 use App\Services\ComparisonPairSelector;
-use App\Services\EloRatingService;
+use App\Services\ComparisonRecorder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class ComparisonController extends Controller
 {
     public function __construct(
         private readonly ComparisonPairSelector $pairSelector,
-        private readonly EloRatingService $eloRatingService,
-    ) {
-    }
+        private readonly ComparisonRecorder $comparisonRecorder,
+    ) {}
 
     public function next(Request $request)
     {
@@ -45,27 +42,7 @@ class ComparisonController extends Controller
         $winner = Task::findOrFail($request->validated('winner_task_id'));
         $loser = Task::findOrFail($request->validated('loser_task_id'));
 
-        DB::transaction(function () use ($user, $winner, $loser) {
-            $winnerPriorComparisons = $winner->wonComparisons()->count() + $winner->lostComparisons()->count();
-            $loserPriorComparisons = $loser->wonComparisons()->count() + $loser->lostComparisons()->count();
-
-            $result = $this->eloRatingService->update(
-                winnerRating: $winner->rating,
-                loserRating: $loser->rating,
-                winnerPriorComparisons: $winnerPriorComparisons,
-                loserPriorComparisons: $loserPriorComparisons,
-            );
-
-            $winner->update(['rating' => $result['winner']]);
-            $loser->update(['rating' => $result['loser']]);
-
-            Comparison::create([
-                'user_id' => $user->id,
-                'winner_task_id' => $winner->id,
-                'loser_task_id' => $loser->id,
-                'compared_at' => now(),
-            ]);
-        });
+        $this->comparisonRecorder->record($user, $winner, $loser);
 
         return response()->json(null, 201);
     }

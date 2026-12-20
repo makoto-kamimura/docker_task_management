@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\ComparisonController;
 use App\Http\Controllers\Api\CompassController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DeviceTokenController;
+use App\Http\Controllers\Api\McpController;
+use App\Http\Controllers\Api\McpSettingsController;
 use App\Http\Controllers\Api\ReminderSettingController;
 use App\Http\Controllers\Api\ResumeController;
 use App\Http\Controllers\Api\ResumeEntryController;
@@ -31,7 +33,19 @@ Route::prefix('v1')->group(function () {
     Route::get('/auth/sso/start', [SsoController::class, 'start']);
     Route::get('/auth/sso/callback', [SsoController::class, 'callback']);
     Route::post('/auth/sso/exchange', [SsoController::class, 'exchange']);
+    // MCP サーバー（README の 5.1 節・18.11 節）。ログインのトークンではなく、AI 連携トークンか認証サーバーのアクセストークンで入る。
+    // MCP_ENABLED=false なら 404
+    Route::post('/mcp', McpController::class)->middleware('auth.mcp');
+    Route::match(['get', 'delete'], '/mcp', [McpController::class, 'methodNotAllowed']);
+
     Route::middleware(['auth:sanctum', 'login.method'])->group(function () {
+        // 「AI との連携」（MCP）の設定。本人だけ
+        Route::get('/me/mcp', [McpSettingsController::class, 'show']);
+        Route::put('/me/mcp-access', [McpSettingsController::class, 'setAccess']);
+        Route::get('/me/mcp-tokens', [McpSettingsController::class, 'index']);
+        Route::post('/me/mcp-tokens', [McpSettingsController::class, 'store']);
+        Route::delete('/me/mcp-tokens/{id}', [McpSettingsController::class, 'destroy'])->whereNumber('id');
+
         Route::get('/me/identities', [SsoController::class, 'identities']);
         Route::post('/me/identities/sso/intent', [SsoController::class, 'intent']);
         Route::delete('/me/identities/sso', [SsoController::class, 'unlink']);
