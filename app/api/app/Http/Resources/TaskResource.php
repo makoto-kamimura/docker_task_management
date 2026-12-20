@@ -19,6 +19,8 @@ class TaskResource extends JsonResource
             'status' => $this->status,
             'needs_breakdown' => $this->needs_breakdown,
             'last_done_at' => $this->last_done_at?->toIso8601String(),
+            // AI アシスタント（MCP）から作ったものは mcp
+            'created_via' => $this->created_via ?? 'app',
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];

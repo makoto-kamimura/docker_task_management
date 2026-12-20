@@ -10,10 +10,16 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // MCP の保護されたリソースのメタデータ（RFC 9728）。セッションを使わないので、web のグループに入れない
+        then: function () {
+            Illuminate\Support\Facades\Route::get('/.well-known/oauth-protected-resource/api/v1/mcp', [App\Http\Controllers\Api\McpController::class, 'protectedResource']);
+            Illuminate\Support\Facades\Route::get('/.well-known/oauth-protected-resource', [App\Http\Controllers\Api\McpController::class, 'protectedResource']);
+        },
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'login.method' => \App\Http\Middleware\EnforceLoginMethod::class,
+            'auth.mcp' => \App\Http\Middleware\AuthenticateMcp::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

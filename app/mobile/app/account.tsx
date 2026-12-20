@@ -3,11 +3,12 @@ import { Alert, StyleSheet, Text } from 'react-native'
 import { errorMessage } from '@shared/api-client'
 import { COMMON } from '@shared/copy'
 import { SSO_COPY, fetchSsoIdentities, setSsoOnly, unlinkSso, type SsoIdentities } from '@shared/sso'
+import { McpSection } from '../src/components/McpSection'
 import { Card, Hint, PrimaryButton, Screen, SecondaryButton } from '../src/components/ui'
 import { signInWithSso } from '../src/lib/sso'
 import { colors } from '../src/theme'
 
-/** アカウント: SSO (共通のアカウント) の連携と「SSO だけでログインする」 */
+/** アカウント: SSO (共通のアカウント) の連携と「SSO だけでログインする」、AI との連携 (MCP) */
 export default function AccountScreen() {
   const [ids, setIds] = useState<SsoIdentities | null>(null)
   const [busy, setBusy] = useState(false)
@@ -83,6 +84,7 @@ export default function AccountScreen() {
           )}
         </Card>
       )}
+      <McpSection />
     </Screen>
   )
 }

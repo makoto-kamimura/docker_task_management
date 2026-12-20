@@ -56,6 +56,20 @@ class User extends Authenticatable
         ];
     }
 
+    /** AI からの利用の設定（README の 5.1 節） */
+    public const MCP_ACCESS = ['off', 'read', 'read_write'];
+
+    public function mcpAccess(): string
+    {
+        return in_array($this->mcp_access, self::MCP_ACCESS, true) ? $this->mcp_access : 'off';
+    }
+
+    /** デモ用のアカウント（公開しているパスワードで誰でも入れる。SSO の連携と同じく @example.com）。AI からの利用をオンにできない */
+    public function isDemo(): bool
+    {
+        return \App\Services\Sso\Oidc::linkDenied((string) $this->email, config('sso.link_deny_email_domains'));
+    }
+
     /** active な「やりたいこと」（ルート）の上限。サブタスクは数えない（readme 19.2節）。 */
     public const MAX_ACTIVE_ROOT_TASKS = 100;
 
