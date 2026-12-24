@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // 前段のプロキシが渡す X-Forwarded-For から、接続元の IP を読む（回数の制限は接続元ごとに数える）
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             'login.method' => \App\Http\Middleware\EnforceLoginMethod::class,
             'auth.mcp' => \App\Http\Middleware\AuthenticateMcp::class,
