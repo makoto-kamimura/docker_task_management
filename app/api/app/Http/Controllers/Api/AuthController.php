@@ -34,6 +34,11 @@ class AuthController extends Controller
     {
         $user = User::where('email', $request->validated('email'))->first();
 
+        if (! $user) {
+            // 利用者がいるときと同じだけの計算をしてから断る
+            Hash::make('dummy');
+        }
+
         if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['メールアドレスまたはパスワードが正しくありません。'],
