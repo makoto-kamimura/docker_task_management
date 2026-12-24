@@ -856,6 +856,7 @@ GitHub Actions で、PR と `main` への push のたびに次を行う（`.gith
 | Apple Watch | iPhone から WatchConnectivity で受け取ったトークン | App Group（`SharedStore`） |
 
 - Phase 1：メールアドレスとパスワードで Sanctum のトークンを発行する。
+- ログインの失敗の制限：同じ接続元から同じアカウントへの失敗が 15 分に 10 回、接続元を問わない合計が 15 分に 30 回になったら、15 分が過ぎるまで `429`（`Retry-After` つき）を返す。失敗だけを数え、ログインできたらその接続元の分は数え直す。数はキャッシュ（`CACHE_STORE`）で持つ（`app/Services/LoginThrottle.php`。[D25](#22-決定事項)）。
 - Phase 3.5：各端末で Google / Apple にログインして得た **ID トークン**を API が検証し、既存と同じ Sanctum のトークンを発行する。ログイン後の仕組みは変えない（Watch は iPhone のログインを引き継ぐので対応は要らない）。既存のメール登録のユーザーとは、プロバイダがメール確認済み（`email_verified`）と保証する場合に限り、同じメールアドレスのアカウントへ紐付ける。`users.password` はすでに NULL を許す。
 - WordPress SSO は設計の対象外とする（[D17](#22-決定事項)）。
 - **SSO でログイン**（任意。`OIDC_ISSUER`・`OIDC_CLIENT_ID`・`OIDC_CLIENT_SECRET`・`PUBLIC_BASE_URL` がそろったときだけ有効）: 共通の認証サーバー（OpenID Connect）でログインし、既存と同じ Sanctum のトークンを発行する。仕様は、認証サーバーのリポジトリの `docs/runbooks/app-integration.md` と同じ（ほかの自作アプリと共通）。
@@ -1313,6 +1314,7 @@ INDEX：(user_id, timeline)
 | D22 | MCP の記録（90 日）とべき等のキー（24 時間）は、`php artisan mcp:prune`（`scheduler` で毎日）と、MCP の要求の 1% で消す。スケジューラーを動かしていない構成でも溜まらないようにするため |
 | D23 | MCP のツールの業務上のエラーは、`structuredContent` を付けず、`content` の文字に `[<code>] <理由>` の形で入れる。公式の SDK（TypeScript）は、`isError: true` の結果でも `structuredContent` があれば `outputSchema` で検査し、合わなければクライアントの側でエラーにするため（エラーの中身が AI に届かなくなる）。実装前の仕様書（`structuredContent.error`）から変えた |
 | D24 | MCP のツールでは、履歴書（個人情報）・削除・アーカイブ・親の付け替え・時間割と通知の設定・認証の操作をしない。二択の結果は利用者が選んだものだけを受け（`chosen_by_user`）、分解は案を見せて了承を得てから作る（`confirmed_by_user`）。優先順位は利用者の判断で、ツリーは今日の一歩の選び方に直接効くため（D18 と同じ考え方）。AI から作ったものはツリーに「AI」の印を出す（実施の記録を一覧で見る画面はないため、記録は `source = mcp` で残すだけにする） |
+| D25 | パスワードでのログインの失敗を、アカウントごとに数えて止める（15 分に、同じ接続元から 10 回・合計 30 回）。接続元ごとの上限を先に置くのは、1 か所の打ち間違いで、ほかの場所からのログインまで止めないため。失敗だけを数え、登録のないメールアドレスも同じように数える |
 
 ## 23. 未決事項
 
