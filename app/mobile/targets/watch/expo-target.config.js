@@ -8,6 +8,6 @@ module.exports = (config) => ({
   deploymentTarget: "10.0",
   frameworks: ["SwiftUI", "WatchConnectivity", "WidgetKit", "UserNotifications"],
   entitlements: {
-    "com.apple.security.application-groups": ["group.com.lifecompass.mobile"],
+    "com.apple.security.application-groups": [`group.${config.ios.bundleIdentifier}`],
   },
 });
