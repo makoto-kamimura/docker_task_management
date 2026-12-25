@@ -839,8 +839,8 @@ GitHub Actions で、PR と `main` への push のたびに次を行う（`.gith
 | ジョブ | 内容 |
 |---|---|
 | `api` | PHP 8.3（`platform/api.Dockerfile` と同じ）で `composer install` → `php artisan test`（SQLite のメモリ上の DB） |
-| `web` | Node 22（`platform/web.prod.Dockerfile` と同じ）で `npm ci` → `npm run lint`（oxlint）→ `npm run build`（型チェックとビルド） |
-| `mobile` | Node 22 で `npm ci` → `npx tsc --noEmit`（`@shared` の共通コードも含む） |
+| `web` | Node 22（`platform/web.prod.Dockerfile` と同じ）で `npm ci` → `npm run lint`（oxlint）→ `npm test`（Vitest）→ `npm run build`（型チェックとビルド） |
+| `mobile` | Node 22 で `npm ci` → `npx tsc --noEmit`（`@shared` の共通コードも含む）→ `npm test`（Vitest。画面は描かない） |
 | `automation-guard` | AI エージェントの PR（ブランチ `claude/`）だけ。依存（`composer.*`・`package*.json`）・`platform/`・`.github/`・`docs/automation/`・マイグレーション・認証まわりのファイルに触れていたら落とす。`pull_request_target` で `main` の定義のまま動かし、PR のコードは取り出さない |
 
 - Pint（PHP の書式）はまだ CI に入れていない（既存のファイルに直す所が残っているため）。
