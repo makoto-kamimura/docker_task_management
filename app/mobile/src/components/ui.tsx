@@ -11,6 +11,7 @@ import {
   View,
   type StyleProp,
   type TextInputProps,
+  type TextStyle,
   type ViewStyle,
 } from 'react-native'
 import type { Ionicons } from '@expo/vector-icons'
@@ -46,42 +47,40 @@ interface ButtonProps {
 }
 
 /** 主操作（Web の .button）。 */
-export function PrimaryButton({ title, onPress, disabled, icon, testID, style }: ButtonProps) {
-  return (
-    <Pressable
-      style={[styles.primaryButton, disabled && styles.disabled, style]}
-      onPress={onPress}
-      disabled={disabled}
-      testID={testID}
-      accessibilityRole="button"
-    >
-      {icon ? (
-        <IconText icon={icon} color={colors.onAccent} size={16} textStyle={styles.buttonText}>
-          {title}
-        </IconText>
-      ) : (
-        <Text style={[styles.buttonText, styles.primaryButtonText]}>{title}</Text>
-      )}
-    </Pressable>
-  )
+export function PrimaryButton(props: ButtonProps) {
+  return <Button {...props} boxStyle={styles.primaryButton} labelStyle={styles.primaryButtonText} iconColor={colors.onAccent} />
 }
 
 /** 副操作（Web の .button-secondary）。 */
-export function SecondaryButton({ title, onPress, disabled, icon, testID, style }: ButtonProps) {
+export function SecondaryButton(props: ButtonProps) {
+  return <Button {...props} boxStyle={styles.secondaryButton} labelStyle={styles.secondaryButtonText} iconColor={colors.text} />
+}
+
+function Button({
+  title,
+  onPress,
+  disabled,
+  icon,
+  testID,
+  style,
+  boxStyle,
+  labelStyle,
+  iconColor,
+}: ButtonProps & { boxStyle: ViewStyle; labelStyle: TextStyle; iconColor: string }) {
   return (
     <Pressable
-      style={[styles.secondaryButton, disabled && styles.disabled, style]}
+      style={[boxStyle, disabled && styles.disabled, style]}
       onPress={onPress}
       disabled={disabled}
       testID={testID}
       accessibilityRole="button"
     >
       {icon ? (
-        <IconText icon={icon} color={colors.text} size={16} textStyle={styles.buttonText}>
+        <IconText icon={icon} color={iconColor} size={16} textStyle={styles.buttonText}>
           {title}
         </IconText>
       ) : (
-        <Text style={[styles.buttonText, styles.secondaryButtonText]}>{title}</Text>
+        <Text style={[styles.buttonText, labelStyle]}>{title}</Text>
       )}
     </Pressable>
   )
