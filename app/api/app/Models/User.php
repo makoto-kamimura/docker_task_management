@@ -111,11 +111,6 @@ class User extends Authenticatable
         return $this->hasMany(Comparison::class);
     }
 
-    public function pushNotifications(): HasMany
-    {
-        return $this->hasMany(PushNotification::class);
-    }
-
     public function deviceTokens(): HasMany
     {
         return $this->hasMany(DeviceToken::class);
