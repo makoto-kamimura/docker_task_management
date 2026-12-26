@@ -108,11 +108,6 @@ class Task extends Model
         return $this->hasOne(ResumeEntry::class);
     }
 
-    public function taskLogs(): HasMany
-    {
-        return $this->hasMany(TaskLog::class);
-    }
-
     public function wonComparisons(): HasMany
     {
         return $this->hasMany(Comparison::class, 'winner_task_id');
