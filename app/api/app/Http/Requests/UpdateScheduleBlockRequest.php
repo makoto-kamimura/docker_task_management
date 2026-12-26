@@ -2,16 +2,11 @@
 
 namespace App\Http\Requests;
 
-use App\Http\Requests\Concerns\ValidatesScheduleOverlap;
 use App\Models\ScheduleBlock;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
-class UpdateScheduleBlockRequest extends FormRequest
+class UpdateScheduleBlockRequest extends ScheduleBlockRequest
 {
-    use ValidatesScheduleOverlap;
-
     public function authorize(): bool
     {
         return $this->user()->can('update', $this->route('schedule_block'));
@@ -19,19 +14,7 @@ class UpdateScheduleBlockRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
-            'title' => ['sometimes', 'string', 'max:100'],
-            'day_of_week' => ['sometimes', 'integer', 'min:0', 'max:'.ScheduleBlock::LAST_DAY_OF_WEEK],
-            'start_minute' => ['sometimes', 'integer', 'min:0', 'max:'.(ScheduleBlock::MINUTES_PER_DAY - 1)],
-            'end_minute' => ['sometimes', 'integer', 'min:1', 'max:'.ScheduleBlock::MINUTES_PER_DAY],
-            'task_id' => [
-                'sometimes',
-                'nullable',
-                'integer',
-                Rule::exists('tasks', 'id')->where('user_id', $this->user()->id),
-            ],
-            'notify_at_start' => ['sometimes', 'boolean'],
-        ];
+        return $this->blockRules('sometimes');
     }
 
     public function withValidator(ValidatorContract $validator): void
