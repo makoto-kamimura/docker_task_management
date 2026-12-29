@@ -79,7 +79,7 @@
 - 影響の大きいファイルの変更（CI の automation-guard でも止まる）
   - `.github/`、`platform/`、`docs/automation/`、`Dockerfile`
   - スキーマ：`app/api/database/migrations/`
-  - 認証：`app/api/config/auth.php`・`sanctum.php`・`sso.php`・`services.php`、`app/api/app/Http/Controllers/Api/AuthController.php`・`SsoController.php`、`app/api/app/Http/Middleware/`、`app/api/app/Services/Sso/`、`app/api/wait-for-db.sh`、Web とモバイルの SSO と API クライアント（`lib/sso.ts`・`shared/sso.ts`・`shared/api-client.ts`・`lib/api-client.ts`・`store/auth-store.ts`）
+  - 認証：`app/api/config/auth.php`・`mcp.php`・`sanctum.php`・`sso.php`・`services.php`、`app/api/app/Http/Controllers/Api/AuthController.php`・`McpController.php`・`McpSettingsController.php`・`SsoController.php`、`app/api/app/Mcp/` の `OAuth.php`・`Principal.php`・`Server.php`・`Tokens.php`・`Tool.php`、`app/api/app/Http/Middleware/`、`app/api/app/Services/Sso/`、`app/api/wait-for-db.sh`、Web とモバイルの SSO と API クライアント（`lib/sso.ts`・`shared/sso.ts`・`shared/api-client.ts`・`lib/api-client.ts`・`store/auth-store.ts`）
   - 依存：`composer.json`、`composer.lock`、`package.json`、`package-lock.json`
 - 差分が 500 行を超える変更
 - テストを消したり、弱めたりする変更
