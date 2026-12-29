@@ -744,6 +744,7 @@ Expo プロジェクト (app/mobile)
 - **通知**：APNs のインタラクティブ通知（[開始] [あとで]）。iPhone で受けた通知は未読なら Watch へ自動で転送される標準の挙動を使い、Watch アプリも同じカテゴリ（`TODAY_COMPASS` / `START` / `LATER`）を登録して、[開始] でタイマーを直接開く。
 - **コンプリケーション**：App Group（`group.<アプリの Bundle ID>`）経由で今日の一歩のタイトルを読む。
 - **Bundle ID**：`app/mobile/.env` の `APP_BUNDLE_ID` で上書きする。未設定なら `app.json` の値（`com.lifecompass.mobile`）。Watch のアプリ（`<ID>.watch`）・コンプリケーション（`<ID>.watch.widget`）・App Group も同じ ID から作る。変えたら、API の `APNS_BUNDLE_ID` も同じ値にする（D26）。
+- **プッシュ通知の権限**：`app/mobile/.env` で `IOS_PUSH_ENABLED=false` にすると、iOS のビルドにプッシュ通知の権限（`aps-environment`）を付けない。無料の Apple Account はこの権限で署名できないため、手元の実機で試すときに使う。隙間時間の通知は届かないが、今日の一歩・タイマー・結果入力・コンプリケーションには影響しない。未設定なら権限を付ける（D27）。
 - **Expo SDK との組み合わせ**：`@bacons/apple-targets` 4.x は `@expo/prebuild-config` を直下（`node_modules/@expo/prebuild-config`）から読む。SDK 58 では直下に置かれるので、直接の依存には入れない（SDK 54 では `expo/` の下にしかなく、devDependencies に置いていた）。SDK を上げたら、`expo prebuild --platform ios` で Watch のターゲットが生成されることを確かめる。
 - **ビルド**：Watch を含む iOS のビルドはローカルの Xcode。Android と Watch なしの iOS は EAS でもよい。
 
@@ -1317,6 +1318,7 @@ INDEX：(user_id, timeline)
 | D24 | MCP のツールでは、履歴書（個人情報）・削除・アーカイブ・親の付け替え・時間割と通知の設定・認証の操作をしない。二択の結果は利用者が選んだものだけを受け（`chosen_by_user`）、分解は案を見せて了承を得てから作る（`confirmed_by_user`）。優先順位は利用者の判断で、ツリーは今日の一歩の選び方に直接効くため（D18 と同じ考え方）。AI から作ったものはツリーに「AI」の印を出す（実施の記録を一覧で見る画面はないため、記録は `source = mcp` で残すだけにする） |
 | D25 | パスワードでのログインの失敗を、アカウントごとに数えて止める（15 分に、同じ接続元から 10 回・合計 30 回）。接続元ごとの上限を先に置くのは、1 か所の打ち間違いで、ほかの場所からのログインまで止めないため。失敗だけを数え、登録のないメールアドレスも同じように数える |
 | D26 | モバイルの Bundle ID（iOS）とパッケージ名（Android）は、`app/mobile/.env` の `APP_BUNDLE_ID` で上書きできるようにし、未設定なら今の値のままにする。Watch のアプリ・コンプリケーション・App Group も同じ ID から作る（1 つでも違うと Watch のアプリを組み込めず、データも共有できないため） |
+| D27 | iOS のプッシュ通知の権限は、`app/mobile/.env` の `IOS_PUSH_ENABLED=false` で外せるようにし、未設定なら今までどおり付ける。Apple Developer Program に登録していなくても、iPhone と Apple Watch の実機で通知以外を確かめられるようにするため |
 
 ## 23. 未決事項
 
